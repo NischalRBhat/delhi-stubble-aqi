@@ -1,0 +1,11 @@
+# Project-local Streamlit settings (read from the working directory).
+[browser]
+gatherUsageStats = false   # no telemetry
+
+[server]
+headless = true            # no e-mail prompt, no browser auto-open
+address = "127.0.0.1"       # local only, not exposed on the network
+runOnSave = false
+
+[theme]
+base = "light"

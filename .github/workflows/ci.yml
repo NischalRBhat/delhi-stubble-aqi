@@ -1,0 +1,65 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Install
+        run: uv sync --locked
+      - name: Lint
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+      - name: Leakage tests (issue-time cutoff, PLAN §9)
+        run: uv run pytest tests/test_leakage.py
+      - name: Unit tests (DB tests auto-skip without PostgreSQL)
+        run: uv run pytest
+
+  public:
+    # the Streamlit Community Cloud setup: only app/requirements.txt, static snapshot (ADR-011)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install slim dependencies
+        run: pip install -r app/requirements.txt
+      - name: Every page renders from the snapshot
+        run: python scripts/check_public.py
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and start (docker compose up)
+        run: docker compose up -d --build
+      - name: Wait for the health check
+        run: |
+          for i in $(seq 1 30); do
+            status=$(docker inspect --format '{{.State.Health.Status}}' "$(docker compose ps -q dashboard)")
+            echo "health: $status"
+            [ "$status" = "healthy" ] && exit 0
+            sleep 5
+          done
+          docker compose logs
+          exit 1
+      - name: Dashboard answers on the published port
+        run: curl -fsS http://127.0.0.1:8501/_stcore/health
+      - name: Every page renders inside the container
+        run: docker compose exec -T dashboard python scripts/check_public.py
+      - name: Stop
+        if: always()
+        run: docker compose down
