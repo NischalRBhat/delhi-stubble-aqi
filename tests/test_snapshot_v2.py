@@ -84,3 +84,26 @@ def test_shap_daily_groups_close():
     g = sh[sh.kind == "group"].groupby("date")
     gap = (g.baseline_ugm3.first() + g.ugm3.sum() - g.pred_ugm3.first()).abs().max()
     assert gap < 0.01
+
+
+def test_to_utc_converts_aware_columns():
+    df = pd.DataFrame(
+        {
+            "issued_at": pd.to_datetime(["2026-12-10 18:30"]).tz_localize("Asia/Kolkata"),
+            "day": pd.to_datetime(["2026-12-10"]),
+        }
+    )
+    out = sn.to_utc(df)
+    assert str(out["issued_at"].dt.tz) == "UTC"
+    assert out["issued_at"].iloc[0] == pd.Timestamp("2026-12-10 13:00", tz="UTC")
+    assert out["day"].dt.tz is None  # naive dates are left alone
+
+
+def test_snapshot_timestamps_are_utc_or_naive():
+    """Every time zone in the published snapshot must be UTC, so any platform can read it."""
+    import pyarrow.parquet as pq
+
+    for f in sorted(SNAP.glob("*.parquet")):
+        for field in pq.read_schema(f):
+            tz = getattr(field.type, "tz", None)
+            assert tz in (None, "UTC"), f"{f.name}:{field.name} has tz={tz}"

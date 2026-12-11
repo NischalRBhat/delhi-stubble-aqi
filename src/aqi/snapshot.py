@@ -397,6 +397,20 @@ def parse_checks(md: str) -> list[dict]:
     return rows
 
 
+def to_utc(df: pd.DataFrame) -> pd.DataFrame:
+    """Store time-zone-aware columns in UTC (ADR-002).
+
+    The database session returns timestamptz in the server's zone (e.g. "Asia/Calcutta", an alias
+    that newer Linux tz databases no longer ship by default), and readers elsewhere must be able to
+    resolve the zone name.
+    """
+    out = df.copy()
+    for col in out.columns:
+        if isinstance(out[col].dtype, pd.DatetimeTZDtype):
+            out[col] = out[col].dt.tz_convert("UTC")
+    return out
+
+
 def write(out: Path = DEFAULT_OUT) -> dict:
     from aqi.api.texts import CREDITS, DISCLAIMER
     from aqi.db import get_engine
@@ -433,7 +447,7 @@ def write(out: Path = DEFAULT_OUT) -> dict:
             )
         ]
     for name, df in tables.items():
-        df.to_parquet(out / f"{name}.parquet", index=False, compression="zstd")
+        to_utc(df).to_parquet(out / f"{name}.parquet", index=False, compression="zstd")
         counts[name] = len(df)
     (out / "regions.geojson").write_text(json.dumps(regions()), encoding="utf-8")
     (out / "monitoring.json").write_text(json.dumps(mon, default=str), encoding="utf-8")
