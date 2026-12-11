@@ -22,6 +22,12 @@ Terms were checked on **2026-12-03** against the official pages linked below. Re
 7. Keys are personal credentials: they stay in `.env`, are never committed or shared, and are never put in logs (redacted).
 8. Commercial use would change the terms (Open-Meteo requires a paid plan; OpenAQ and the providers may differ). Re-check before any such change.
 
+## OpenAQ licence check (2026-12-11)
+- Read the licence docs (https://docs.openaq.org/resources/licenses) and called `GET /v3/locations` (Delhi radius) and `GET /v3/licenses/{id}` once each, read-only.
+- Licences are attached per location (`licenses` array with attribution and a date range). The docs say nothing about locations with no licence listed. OpenAQ's terms put compliance with each provider's terms on the user and grant no blanket redistribution right.
+- Result for the 99 locations in `raw.stations`: **every CPCB and `caaqm` location (the reference monitors we use) has no licence listed.** Only some AirGradient low-cost sensors (CC BY 4.0, id 41) and the US Embassy monitor (US Public Domain, id 33) carry one; neither is in our reference set.
+- Decision (ADR-013): **no station-level PM2.5 is published.** The public app shows only the city-wide daily median and model outputs (derived aggregates, published with attribution). Revisit only if CPCB's own terms for this data are confirmed.
+
 ## Citation / attribution text (for the README, dashboard and blog)
 - NASA FIRMS: "We acknowledge the use of data from NASA's Fire Information for Resource Management System (FIRMS) (https://www.earthdata.nasa.gov/data/tools/firms), part of NASA's Earth Science Data and Information System (ESDIS)." Also cite the VIIRS/MODIS active-fire products used.
 - OpenAQ: "Air-quality data from OpenAQ (https://openaq.org), originally provided by the Central Pollution Control Board (CPCB), India."
@@ -30,5 +36,5 @@ Terms were checked on **2026-12-03** against the official pages linked below. Re
 
 ## Official pages
 - FIRMS API: https://firms.modaps.eosdis.nasa.gov/api/area/ · NASA data policy: https://www.earthdata.nasa.gov/engage/open-data-services-software-policies
-- OpenAQ rate limits: https://docs.openaq.org/using-the-api/rate-limits · terms: https://docs.openaq.org/about/terms
+- OpenAQ rate limits: https://docs.openaq.org/using-the-api/rate-limits · terms: https://docs.openaq.org/about/terms · licences: https://docs.openaq.org/resources/licenses
 - Open-Meteo forecast API docs: https://open-meteo.com/en/docs (`/v1/forecast`, `past_days` 0–92) · terms: https://open-meteo.com/en/terms · licence: https://open-meteo.com/en/licence
