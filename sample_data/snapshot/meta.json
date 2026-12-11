@@ -1,6 +1,7 @@
 {
- "created_at": "2026-12-10T16:29:15+00:00",
- "git_sha": "2306ea5",
+ "schema_version": 2,
+ "created_at": "2026-12-11T06:05:30+00:00",
+ "git_sha": "a5cb4b6-dirty",
  "active_models": [
   {
    "horizon": 1,
@@ -24,8 +25,35 @@
   "attribution": 906,
   "fire_grid": 112695,
   "path_wind": 3167,
-  "whatif": 5918
+  "whatif": 5918,
+  "shap_daily": 5380,
+  "weather_daily": 6432,
+  "fires_state_daily": 2981,
+  "drivers_daily": 538,
+  "forecast_eval": 492,
+  "forecast_log": 12,
+  "events": 89
  },
+ "loso_mae": {
+  "lightgbm": {
+   "1": 35.1,
+   "2": 38.8,
+   "3": 40.7
+  },
+  "persistence": {
+   "1": 40.1,
+   "2": 53.6,
+   "3": 57.5
+  }
+ },
+ "seasons": [
+  2018,
+  2019,
+  2020,
+  2021,
+  2025,
+  2026
+ ],
  "disclaimer": "Research project, not an official air-quality advisory. Attribution shares are model-based associations, not a chemical source apportionment.",
  "credits": "Data: NASA FIRMS (VIIRS active fires), OpenAQ (originally CPCB, India), Open-Meteo (ECMWF ERA5 and IFS, CC BY 4.0), Natural Earth. Only derived outputs are served: no raw rows.",
  "contents": "Derived outputs only (ADR-011); no raw FIRMS, OpenAQ or Open-Meteo rows."

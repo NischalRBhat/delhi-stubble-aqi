@@ -1,0 +1,50 @@
+[
+ {
+  "check": "East-wind placebo",
+  "criterion": "Placebo 1: mean daily share on east/south-east path-wind days (wind from 67.5\u2013157.5\u00b0) is \u2264 5% and at most half the mean on north-west days (270\u2013360\u00b0).",
+  "main": {
+   "result": "E/SE 23.8% vs NW 36.7%",
+   "verdict": "fail"
+  },
+  "pm_lags": {
+   "result": "E/SE 7.3% vs NW 17.1%",
+   "verdict": "fail"
+  }
+ },
+ {
+  "check": "Shuffled-fire placebo",
+  "criterion": "Placebo 2: with the fire features shuffled across training days (whole block, 3 repeats), the pooled season share is \u2264 5% and at most 1/4 of the real one.",
+  "main": {
+   "result": "2.0% vs real 39.8%",
+   "verdict": "pass"
+  },
+  "pm_lags": {
+   "result": "1.1% vs real 16.1%",
+   "verdict": "pass"
+  }
+ },
+ {
+  "check": "Dose-response",
+  "criterion": "Dose-response: Spearman \u03c1 between same-day upwind fire load (`fire_tw24`) and the daily share is \u2265 0.3, and the top-quintile mean share exceeds the bottom-quintile mean.",
+  "main": {
+   "result": "\u03c1 = 0.68",
+   "verdict": "pass"
+  },
+  "pm_lags": {
+   "result": "\u03c1 = 0.73",
+   "verdict": "pass"
+  }
+ },
+ {
+  "check": "Literature",
+  "criterion": "Literature: the mean share on the 10 worst days of each season, averaged over 2018\u20132021, lies in 10\u201340% (PLAN \u00a73 Q1, 'roughly 10\u201340% on peak days').",
+  "main": {
+   "result": "50.7%",
+   "verdict": "fail"
+  },
+  "pm_lags": {
+   "result": "21.9%",
+   "verdict": "pass"
+  }
+ }
+]
