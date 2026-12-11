@@ -1,0 +1,30 @@
+# secrets
+.env
+
+# data & artifacts
+data/
+mlruns/
+mlartifacts/
+tmp/
+logs/
+models/*.pkl
+models/*.txt
+*.parquet
+!sample_data/snapshot/*.parquet
+
+# uv cache + managed python (kept inside the project)
+.uv/
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+*.egg-info/
+models/final/
+models/attribution/
+
+# personal career materials (Phase 9): private
+career/
