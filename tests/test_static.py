@@ -70,6 +70,16 @@ def test_sample_snapshot_holds_derived_outputs_only(sample):
         "fire_grid.parquet",
         "path_wind.parquet",
         "whatif.parquet",
+        # v2 (PLAN 10.2)
+        "shap_daily.parquet",
+        "weather_daily.parquet",
+        "fires_state_daily.parquet",
+        "drivers_daily.parquet",
+        "forecast_eval.parquet",
+        "forecast_log.parquet",
+        "events.parquet",
+        "checks.json",
+        "grid_points.json",
     }
     fire = pd.read_parquet(SAMPLE / "fire_grid.parquet")
     # aggregated cells, not detections: no per-detection columns

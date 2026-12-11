@@ -483,7 +483,7 @@ No fire features · raw fire counts only · transport-weighted only · no BLH ·
 - [x] **8.2 Sample data** (static snapshot of derived outputs, ADR-011)
   - What: a small public extract (e.g. the 2023 season of daily tables, a few MB) under `sample_data/`, so reviewers can run it without API keys.
   - Done when: the README quick start works using only the sample data.
-- [ ] **8.3 CI hardening**
+- [x] **8.3 CI hardening** (first runs on GitHub passed: tests, public-app check, Docker build)
   - What: GitHub Actions running ruff, pytest (unit), the leakage test and a Docker build. Add a badge to the README.
 - [ ] **8.4 README** (the most-read artifact)
   - Sections: hook + headline result, dashboard GIF, problem, data, architecture diagram, method, results table vs baselines, attribution findings with bands, limitations, how to run (sample vs full), project structure, credits and licenses.
@@ -504,6 +504,68 @@ No fire features · raw fire counts only · transport-weighted only · no BLH ·
 - [ ] **9.3 LinkedIn post** (draft in `career/linkedin_post.md`, private; post after the dashboard is live) with the dashboard GIF and one headline chart.
 - [x] **9.4 Interview prep** (notes in `career/interview_prep.md`, private; rehearsal is up to the user): rehearse the 2-minute walkthrough and the talking points in §17, and be ready to whiteboard the transport feature and the validation scheme.
 - [ ] **9.5 GitHub polish** (local phase tags done; description/topics in career/github_polish.md, applied once the repo exists): pinned repo, description and topics (`air-quality`, `machine-learning`, `geospatial`, `postgresql`, `mlops`), a clean commit history and phase tags.
+
+### Phase 10: Dashboard overhaul (5–8 days)
+
+Goal: replace the six utilitarian pages with an app that explains the story on its own: what
+happened in each season, why a given day was bad, how much the fires mattered, and how good the
+forecasts really are. It stays a **public, static, derived-data-only** app (ADR-011): no
+database, no keys, no raw source rows, no user tracking, attribution on every page, and the
+"not an official advisory" notice.
+
+**Decisions (2026-12-11, user; [ADR-013](decisions/013-dashboard-v2-static-web-app.md)):** a static web app with Observable Framework on GitHub Pages (the Streamlit app stays as the local view); all experiences E1–E9 in scope; no station-level PM2.5 (no licence listed for CPCB locations in OpenAQ). Design spec: [docs/design/dashboard_v2.md](design/dashboard_v2.md).
+
+**Experiences (candidates):**
+
+| # | Experience | What the user can do | Data (new exports marked *) |
+|---|---|---|---|
+| E1 | **Story landing page** | Scroll through one season: fires rise, wind turns north-west, PM2.5 climbs; the fire share builds up as a stacked area; key numbers animate in | attribution, observed, fire_grid |
+| E2 | **Season replay map** | Press play: daily fire hexbins over Punjab and Haryana, wind arrows along the transport path, Delhi's PM2.5 strip and NAQI colour in sync; scrub to any day | fire_grid, path_wind, *wind at the 12 grid points (daily) |
+| E3 | **"Why was this day bad?"** | Pick a day (or click one anywhere): observed vs nowcast, fire part vs rest, top drivers as a waterfall (SHAP), weather that day, upwind fires | attribution, *daily SHAP top drivers, *daily weather |
+| E4 | **Season comparison** | Calendar heatmap (day × season) in NAQI colours; ridgelines of daily PM2.5 per season; fire-season timing by state; the 2025–26 detection drop with its caveat | observed, *fires by state and day |
+| E5 | **Forecast lab** | Fan charts of issued forecasts; how one target day's forecast changed from 3 days to 1 day ahead; skill vs persistence by season and horizon; interval reliability; an alert-threshold slider with a live confusion matrix | predictions, *live forecast log, observed |
+| E6 | **What-if studio** | Sliders for fire reduction, overall and by state; see Severe and Very Poor days avoided, the season mean, and the scenario curve against reality | whatif, *what-if by state |
+| E7 | **Weather lens** | Wind rose by season; mixing height vs PM2.5; fire-to-Delhi lag correlation (which lag matters most) | *daily weather, attribution |
+| E8 | **Today** | NAQI-style gauge for the next 3 days, probability of a Severe day, the 7-day live track record, data freshness | predictions, *live forecast log, monitoring |
+| E9 | **Methods, interactive** | Pipeline diagram; the four validity checks as small charts (placebos, dose-response); limitations; downloadable derived CSVs with credits | attribution checks, *check summaries |
+
+**Cross-cutting:**
+- One design system: a validated categorical palette, the official NAQI category colours used
+  only for air-quality status (with labels, never colour alone), light and dark modes, and
+  consistent typography and spacing.
+- Linked interaction: a single selected day and season shared by every view and kept in the URL,
+  so any view can be shared as a link.
+- Annotations: Diwali, the 2020 lockdown, odd-even days, the 2022–24 data gap, all from
+  `ref.events` with sources.
+- Accessible and fast: a table view for each chart, keyboard navigation, readable on a phone,
+  first view under about 2 s with snapshot size kept under about 5 MB.
+- Neutral wording everywhere (§14): "associated with", ranges shown, never accusations.
+
+**Steps:**
+- [x] **10.1 Decisions and design** (ADR-013, design spec, palettes validated 2026-12-11): decide the stack and scope (ADR-013); write a short design
+  spec with page wireframes, palette (validated) and interaction model.
+  - Done when: ADR-013 is accepted by the user and the palette passes the validator in light and
+    dark mode.
+- [x] **10.2 Snapshot v2** (schema v2, 1.0 MB, tests pass, 2026-12-11): add the new derived exports (*), with a schema version in
+  `meta.json`, tests for each, and a size budget check.
+  - Done when: the snapshot builds from the database, tests pass, the size is under budget, and
+    no export contains raw source rows.
+- [x] **10.3 App shell and design system** (Observable Framework, theme/CB toggles, URL state, 2026-12-11): navigation, theme, shared day and season state in
+  the URL, chart helpers, credits and notices on every page.
+  - Done when: an empty page renders in light, dark and mobile layouts with the shared state
+    working.
+- [x] **10.4 Core experiences** (E1, E2, E3, E5, E8, 2026-12-11): build the agreed first-release set (suggested: E1, E2, E3, E5,
+  E8).
+  - Done when: each experience works on the snapshot, has a table view and passes the render
+    checks.
+- [x] **10.5 Remaining experiences** (E4, E6, E7, E9; per-state what-if dropped, 2026-12-11): E4, E6, E7, E9 (or as agreed).
+  - Done when: as 10.4.
+- [ ] **10.6 Quality**: automated render tests for every page, screenshot checks at desktop and
+  phone widths, an accessibility pass, a load-time check.
+  - Done when: all checks pass in CI.
+- [ ] **10.7 Deploy and document**: publish, update the README (new GIF and screenshots), the
+  model card's serving section and the `run.bat` dashboard option.
+  - Done when: the public URL works on desktop and phone, and the README links it.
 
 ---
 
@@ -612,6 +674,8 @@ Buffer: +1 week for data surprises. If time is tight, the minimum shippable vers
 | 2026-12-10 | 8 | ADR-011 (user): static snapshot instead of a hosted DB; Docker and CI for that mode; sample data = derived outputs only. `aqi.snapshot` (0.7 MB) + `aqi.static` (same JSON as the API; 10 parity tests pass) + `app/public.py` with slim `app/requirements.txt` (all 6 pages render in a clean env without the ML stack; phone viewport has no horizontal scroll). 8.2, 8.5, 8.7 done. 8.1/8.3 written (Dockerfile, compose, CI jobs test/public/docker) but unverified until the first push (no Docker locally). 8.4 README rewritten (needs the reader check). 8.6 waits for the GitHub repo and the user's Streamlit Cloud deploy. 7.2 stays optional (local Task Scheduler). |
 | 2026-12-10 | 7–9 | First live refresh (12/12 steps; forecasts issued for Dec 11–13, scored once PM2.5 arrives). Ref-event audit: every row sourced; Diwali 2024 → 11-01, Diwali 2026 added; features, 2026 predictions and attribution rerun (shares moved ≤ 3 pts, verdicts unchanged; 2026 h1 MAE 23.3 → 23.2); ADR-012 also closes the §15 decisions; test_ref_events.py. Refresh writes the static snapshot and has `--history`; `scripts/schedule_refresh.ps1` written, not registered (needs user OK). Phase 9 drafts: blog post (public), resume/LinkedIn/interview notes (career/, gitignored). Blocked on user: GitHub repo, Streamlit deploy, Docker build in CI |
 | 2026-12-11 | 7–9 | Daily refresh registered in Task Scheduler (18:45). run.bat expanded (first-run setup, schedule and publish options). README rewritten for readers. Repository published to GitHub with a fresh history (initial commit on main, project via pull request `initial-release`); local phase tags stay on the old local history |
+| 2026-12-11 | 8–10 | PR #1 merged; repo public; CI green (tests, public-app check, Docker build) → 8.3 done. Phase 10 planned. 10.1: user chose Observable Framework on GitHub Pages and all experiences; OpenAQ licence check: no licence listed for any CPCB/caaqm location → no station-level data (ADR-013, data_sources.md). Design spec with validated palettes (series, fire ramp, NAQI + colour-blind-safe ramp) |
+| 2026-12-11 | 10 | 10.2–10.5 done: snapshot v2; static site (Observable Framework) with 9 pages (story, today, replay, day, compare, forecast lab, what-if, weather, methods), each chart with table view and CSV. 10.6 checks written (`scripts/check_web.py`: JS/cell errors, no third-party requests, phone overflow, page weight ≤ 2.5 MB, lang/h1/labels) and pass locally, 18/18 views; CI web job added, waits for its first run. 10.7: README, model card, run.bat site option, Pages workflow; waits for merge and Pages being enabled. Per-state what-if dropped (ADR-013 notes) |
 
 ## 21. Repo layout (target)
 
