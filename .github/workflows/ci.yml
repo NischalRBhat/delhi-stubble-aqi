@@ -27,6 +27,32 @@ jobs:
       - name: Unit tests (DB tests auto-skip without PostgreSQL)
         run: uv run pytest
 
+  web:
+    # dashboard v2 (ADR-013): export the snapshot, build the static site, render every page
+    runs-on: ubuntu-latest
+    env:
+      OBSERVABLE_TELEMETRY_DISABLE: "true"
+      WEB_CHECK_CHANNEL: ""
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install
+        run: |
+          uv sync --locked
+          uv run playwright install --with-deps chromium
+          npm ci --prefix web
+      - name: Export the snapshot for the browser
+        run: uv run python scripts/export_web_data.py
+      - name: Build the site
+        run: npm run build --prefix web
+      - name: Every page renders (no errors, no third-party requests, phone width)
+        run: uv run python scripts/check_web.py
+
   public:
     # the Streamlit Community Cloud setup: only app/requirements.txt, static snapshot (ADR-011)
     runs-on: ubuntu-latest

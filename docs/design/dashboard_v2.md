@@ -120,7 +120,7 @@ derived-data snapshot; hosted on GitHub Pages.
 
 ### 4.7 What-if (`/what-if`)
 
-- A slider for fire reduction (0–100%), plus per-state sliders if the by-state export exists.
+- A slider for fire reduction (0–100%). (Per-state sliders were dropped: see ADR-013, notes.)
 - The scenario curve against reality and the no-fire curve, for the chosen season.
 - Counters: Severe and Very Poor days avoided, change in the season mean, with ranges.
 - A plain note that this is a model scenario, not a prediction of policy outcomes.
@@ -200,7 +200,7 @@ New derived exports:
 | `shap_daily` | Top drivers per day (feature group, contribution in µg/m³), attribution nowcast | E3 |
 | `weather_daily` | Daily wind, mixing height, humidity, temperature, rain at the 12 grid points (from ERA5 via Open-Meteo, CC BY) | E2, E3, E7 |
 | `fires_state_daily` | Fire detections and FRP per state per day | E4, E6 |
-| `whatif_state` | What-if grid by state, if the model supports it | E6 |
+| ~~`whatif_state`~~ | Not built: most fire inputs combine all states (ADR-013, notes) | — |
 | `forecast_log` | Live forecasts as issued, with scores once observed | E5, E8 |
 | `skill` | Precomputed skill, coverage and alert tables by season and horizon | E5 |
 | `checks` | Validity-check summaries and their small-chart data | E9 |

@@ -1,0 +1,17 @@
+{
+  "name": "delhi-stubble-aqi-web",
+  "private": true,
+  "type": "module",
+  "description": "Dashboard v2: static web app built from the derived-data snapshot (ADR-013)",
+  "scripts": {
+    "data": "uv run python ../scripts/export_web_data.py",
+    "dev": "observable preview",
+    "build": "observable build && node scripts/postbuild.mjs"
+  },
+  "devDependencies": {
+    "@observablehq/framework": "1.13.4"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

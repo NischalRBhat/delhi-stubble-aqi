@@ -93,6 +93,22 @@ against 30.3 for persistence. Stubble share of season-mean PM2.5, with 90% bands
 - Every public surface states that it is not an official advisory and credits NASA FIRMS,
   OpenAQ/CPCB, Open-Meteo/ECMWF and Natural Earth, without implying endorsement.
 
+## Serving (PLAN 10.7, ADR-013)
+
+- **Public website** (`web/`, Observable Framework, GitHub Pages): a static site built from the
+  derived snapshot (`sample_data/snapshot`, schema v2). It shows the latest forecast, season
+  replay, a per-day explainer, season comparison, forecast evaluation, the fire-reduction
+  what-if, weather and methods. It has no server, makes no third-party requests and does no
+  tracking. It is rebuilt when a new snapshot is pushed to `main`.
+- **Per-day drivers** on the site are TreeSHAP values of the attribution nowcast (the same-day
+  model with yesterday's PM2.5), computed **in sample**. They explain that model's estimate,
+  not the 1–3-day forecast.
+- **What-if** scales all fire inputs together towards their early-September level. There is no
+  per-state scenario: only the FRP totals (`fire_frp_punjab/haryana/other`) are split by state,
+  while the other fire inputs (counts by distance, upwind fire load) combine all states.
+- **Local views:** the Streamlit app (`run.bat` option 2 or 3) and the FastAPI service stay as
+  the operator view (full database, model health, retrain trigger).
+
 ## Monitoring (PLAN 7.3)
 
 `aqi.models.monitoring`, exposed at API `/monitoring` and on the dashboard page "Model health":

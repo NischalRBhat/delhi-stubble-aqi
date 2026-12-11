@@ -5,7 +5,8 @@ rem
 rem  Double-click this file and pick an option from the menu.
 rem  You can also pass an option directly, for example:
 rem
-rem      run.bat snapshot    Dashboard from the bundled data (no database, no keys)
+rem      run.bat site        New website: story, maps, forecast lab (needs Node.js)
+rem      run.bat snapshot    Classic dashboard from the bundled data (no database, no keys)
 rem      run.bat full        API + dashboard from your local PostgreSQL database
 rem      run.bat refresh     Today's data update and forecast (after 18:30 IST)
 rem      run.bat health      Model and data health report
@@ -50,13 +51,13 @@ rem --------------------------------------------------------------------------
 set "MODE=%~1"
 if "%MODE%"=="" goto menu
 
-for %%m in (snapshot full refresh health schedule publish test setup) do (
+for %%m in (site snapshot full refresh health schedule publish test setup) do (
     if /i "%MODE%"=="%%m" goto %%m
 )
 
 echo.
 echo  Unknown option "%MODE%".
-echo  Use one of: snapshot, full, refresh, health, schedule, publish, test, setup
+echo  Use one of: site, snapshot, full, refresh, health, schedule, publish, test, setup
 echo  or run without an option to see the menu.
 exit /b 1
 
@@ -72,38 +73,65 @@ echo   Delhi stubble smoke and PM2.5
 echo  ==========================================================
 echo.
 echo   VIEW THE RESULTS
-echo     1  Dashboard from the bundled data
+echo     1  New website: story, season replay, forecast lab, what-if
+echo        (no database or keys; needs Node.js)
+echo.
+echo     2  Classic dashboard from the bundled data
 echo        (works straight away: no database, no API keys)
 echo.
-echo     2  Full app: API + dashboard on your own database
+echo     3  Full app: API + dashboard on your own database
 echo        (needs PostgreSQL and a .env file with your keys)
 echo.
 echo   KEEP IT UP TO DATE
-echo     3  Run today's refresh now (best after 18:30 IST, about 10 min)
-echo     4  Automatic daily refresh: turn on, check or turn off
-echo     5  Model and data health report
+echo     4  Run today's refresh now (best after 18:30 IST, about 10 min)
+echo     5  Automatic daily refresh: turn on, check or turn off
+echo     6  Model and data health report
 echo.
 echo   SHARE AND MAINTAIN
-echo     6  Check the public dashboard data before pushing to GitHub
-echo     7  Run code checks and tests
-echo     8  Install or update the Python packages
+echo     7  Check the public website and dashboard before pushing to GitHub
+echo     8  Run code checks and tests
+echo     9  Install or update the Python packages
 echo.
 echo     Q  Quit
 echo.
-choice /c 12345678Q /n /m "  Type a number (1-8) or Q: "
-if errorlevel 9 exit /b 0
-if errorlevel 8 goto setup
-if errorlevel 7 goto test
-if errorlevel 6 goto publish
-if errorlevel 5 goto health
-if errorlevel 4 goto schedule
-if errorlevel 3 goto refresh
-if errorlevel 2 goto full
-if errorlevel 1 goto snapshot
+choice /c 123456789Q /n /m "  Type a number (1-9) or Q: "
+if errorlevel 10 exit /b 0
+if errorlevel 9 goto setup
+if errorlevel 8 goto test
+if errorlevel 7 goto publish
+if errorlevel 6 goto health
+if errorlevel 5 goto schedule
+if errorlevel 4 goto refresh
+if errorlevel 3 goto full
+if errorlevel 2 goto snapshot
+if errorlevel 1 goto site
 
 
 rem ==========================================================================
-rem  1. Dashboard from the bundled snapshot
+rem  1. New website (static site built from the snapshot, ADR-013)
+rem ==========================================================================
+:site
+call :need_node
+if errorlevel 1 goto pause_and_exit
+if not exist "web\node_modules\" (
+    echo.
+    echo  First run: installing the website tools into web\node_modules ...
+    call npm ci --prefix web
+    if errorlevel 1 goto pause_and_exit
+)
+echo.
+echo  Preparing the website data from sample_data\snapshot ...
+uv run python scripts/export_web_data.py
+if errorlevel 1 goto pause_and_exit
+echo  Starting the website. It opens in your browser when ready. A second window
+echo  runs the server: close that window to stop it.
+start "Website - close this window to stop" cmd /k "cd web && set OBSERVABLE_TELEMETRY_DISABLE=true && npx --no-install observable preview --no-open --port 3000"
+call :open_when_up 3000 / "http://127.0.0.1:3000"
+goto finished
+
+
+rem ==========================================================================
+rem  2. Classic dashboard from the bundled snapshot
 rem ==========================================================================
 :snapshot
 echo.
@@ -116,7 +144,7 @@ goto finished
 
 
 rem ==========================================================================
-rem  2. Full app: API + dashboard
+rem  3. Full app: API + dashboard
 rem ==========================================================================
 :full
 call :need_env
@@ -136,7 +164,7 @@ goto finished
 
 
 rem ==========================================================================
-rem  3. Today's refresh
+rem  4. Today's refresh
 rem ==========================================================================
 :refresh
 call :need_env
@@ -161,7 +189,7 @@ goto pause_and_exit
 
 
 rem ==========================================================================
-rem  4. Automatic daily refresh (Windows Task Scheduler)
+rem  5. Automatic daily refresh (Windows Task Scheduler)
 rem ==========================================================================
 :schedule
 echo.
@@ -196,7 +224,7 @@ goto pause_and_exit
 
 
 rem ==========================================================================
-rem  5. Model and data health report
+rem  6. Model and data health report
 rem ==========================================================================
 :health
 call :need_env
@@ -207,30 +235,48 @@ goto pause_and_exit
 
 
 rem ==========================================================================
-rem  6. Check the public dashboard data
+rem  7. Check the public website and dashboard
 rem ==========================================================================
 :publish
 echo.
-echo  The public dashboard reads the files in sample_data\snapshot.
+echo  The public website and dashboard read the files in sample_data\snapshot.
 echo  The daily refresh updates them. This step checks that every page
 echo  still works with them before you push them to GitHub.
 echo.
 uv run python scripts/check_public.py
 if errorlevel 1 (
     echo.
+    echo  Some dashboard pages failed. Do not push until this is fixed.
+    goto pause_and_exit
+)
+where node >nul 2>nul
+if errorlevel 1 (
+    echo  Node.js not found: skipping the website check.
+    goto publish_done
+)
+if not exist "web\node_modules\" call npm ci --prefix web
+uv run python scripts/export_web_data.py
+pushd web
+set "OBSERVABLE_TELEMETRY_DISABLE=true"
+call npx --no-install observable build
+popd
+uv run python scripts/check_web.py
+if errorlevel 1 (
+    echo.
     echo  Some pages failed. Do not push until this is fixed.
     goto pause_and_exit
 )
 echo.
-echo  All pages work. To update the public dashboard:
+:publish_done
+echo  All pages work. To update the public site:
 echo    1. Open GitHub Desktop.
 echo    2. Commit the changed files in sample_data\snapshot.
-echo    3. Click "Push origin". The online dashboard updates within a few minutes.
+echo    3. Click "Push origin". The website rebuilds on GitHub within a few minutes.
 goto pause_and_exit
 
 
 rem ==========================================================================
-rem  7. Code checks and tests
+rem  8. Code checks and tests
 rem ==========================================================================
 :test
 echo.
@@ -243,7 +289,7 @@ goto pause_and_exit
 
 
 rem ==========================================================================
-rem  8. Install or update the Python packages
+rem  9. Install or update the Python packages
 rem ==========================================================================
 :setup
 call :do_setup
@@ -282,13 +328,24 @@ if errorlevel 1 (
 echo  Packages are installed.
 exit /b 0
 
+:need_node
+rem The new website needs Node.js 18 or newer (https://nodejs.org).
+where node >nul 2>nul
+if errorlevel 1 (
+    echo.
+    echo  Node.js was not found. Install it from https://nodejs.org and run this again.
+    echo  Option 2 works without it.
+    exit /b 1
+)
+exit /b 0
+
 :need_env
 rem Options that use the database need a .env file (copy .env.example and fill it in).
 if exist ".env" exit /b 0
 echo.
 echo  This option needs a .env file with your database settings and API keys.
 echo  Copy .env.example to .env and fill in your own values first.
-echo  (Option 1 works without it.)
+echo  (Options 1 and 2 work without it.)
 exit /b 1
 
 :wait_for

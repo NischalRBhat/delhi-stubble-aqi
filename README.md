@@ -1,7 +1,7 @@
 # Delhi's autumn smog: how much comes from crop fires, and can we forecast it?
 
 [![ci](https://github.com/NischalRBhat/delhi-stubble-aqi/actions/workflows/ci.yml/badge.svg)](https://github.com/NischalRBhat/delhi-stubble-aqi/actions/workflows/ci.yml)
-· **Live dashboard:** _link added after deployment_ · Code: MIT
+· **Website:** [nischalrbhat.github.io/delhi-stubble-aqi](https://nischalrbhat.github.io/delhi-stubble-aqi/) · Code: MIT
 
 Every October and November, Delhi's air turns hazardous. In the same weeks, farmers in Punjab
 and Haryana burn rice stubble to clear their fields. This project uses open satellite, sensor
@@ -10,7 +10,11 @@ and weather data to answer two questions:
 1. **How much of Delhi's fine-particle pollution (PM2.5) is associated with those fires?**
 2. **Can bad-air days be forecast 1–3 days ahead?**
 
-![Dashboard: forecast, fire map, season explorer, what-if, model health](reports/figures/dashboard.gif)
+![The website's story page: fire share of Delhi's PM2.5 through the 2021 season](reports/figures/web_index.png)
+
+| Season replay | Explain a day | Forecast lab |
+|---|---|---|
+| ![Animated map of fires and wind](reports/figures/web_replay.png) | ![Drivers of one day's PM2.5](reports/figures/web_day.png) | ![Forecast accuracy against baselines](reports/figures/web_forecasts.png) |
 
 > A personal research project, **not an official air-quality advisory**. The fire shares are
 > statistical estimates from a model, not a chemical measurement of where the particles came
@@ -46,7 +50,7 @@ and weather data to answer two questions:
 
 | If you want… | Open |
 |---|---|
-| The interactive dashboard | Double-click `run.bat` → **1** (see [How to run](#how-to-run)) |
+| The interactive website | [nischalrbhat.github.io/delhi-stubble-aqi](https://nischalrbhat.github.io/delhi-stubble-aqi/), or locally: `run.bat` → **1** |
 | A plain-language write-up | [docs/writeup/blog_post.md](docs/writeup/blog_post.md) |
 | Forecast accuracy, all numbers | [reports/results.md](reports/results.md) |
 | Fire share by season and method | [reports/attribution.md](reports/attribution.md) |
@@ -173,37 +177,49 @@ Mean absolute error in µg/m³ (lower is better; best in bold for the 2025 holdo
 1. Install [uv](https://docs.astral.sh/uv/) once.
 2. Download or clone this repository.
 3. Double-click **`run.bat`**. The first time, it installs the Python packages (a few minutes).
-4. Choose **1** for the dashboard. It opens in your browser at http://127.0.0.1:8501.
+4. Choose **1** for the website (needs [Node.js](https://nodejs.org) 18+; opens at
+   http://127.0.0.1:3000) or **2** for the classic dashboard (no Node; http://127.0.0.1:8501).
 
 The menu:
 
 | # | Option | What it does | Needs |
 |---|---|---|---|
-| 1 | `snapshot` | Dashboard from the bundled data | Nothing extra |
-| 2 | `full` | API + dashboard on your own database | PostgreSQL and a `.env` file |
-| 3 | `refresh` | Today's data update and forecast (after 18:30 IST, about 10 min) | PostgreSQL and a `.env` file |
-| 4 | `schedule` | Turn the automatic daily refresh on, check it, or turn it off | PostgreSQL and a `.env` file |
-| 5 | `health` | Model and data health report | PostgreSQL |
-| 6 | `publish` | Check the public dashboard data before pushing to GitHub | — |
-| 7 | `test` | Code checks and tests | — |
-| 8 | `setup` | Install or update the Python packages | — |
+| 1 | `site` | The website: story, season replay, day explainer, forecast lab, what-if | Node.js |
+| 2 | `snapshot` | Classic dashboard from the bundled data | Nothing extra |
+| 3 | `full` | API + dashboard on your own database | PostgreSQL and a `.env` file |
+| 4 | `refresh` | Today's data update and forecast (after 18:30 IST, about 10 min) | PostgreSQL and a `.env` file |
+| 5 | `schedule` | Turn the automatic daily refresh on, check it, or turn it off | PostgreSQL and a `.env` file |
+| 6 | `health` | Model and data health report | PostgreSQL |
+| 7 | `publish` | Check the website and dashboard before pushing to GitHub | Node.js for the website part |
+| 8 | `test` | Code checks and tests | — |
+| 9 | `setup` | Install or update the Python packages | — |
 
 Servers run in their own windows; close a window to stop it. You can also pass the option
-directly, for example `run.bat snapshot`.
+directly, for example `run.bat site`.
 
 ### Keeping it up to date
 
-- **Automatic daily refresh.** Menu option 4 (or
+- **Automatic daily refresh.** Menu option 5 (or
   `scripts\schedule_refresh.ps1 -Register`) adds a Windows Task Scheduler entry that runs the
   refresh every day at 18:45, while you are logged in. It never runs more than once a day.
   Output goes to `logs\scheduled_refresh.log`; `run.bat schedule` shows the last and next run.
-- **Public dashboard.** Each refresh also updates `sample_data/snapshot`. Run `run.bat publish`
-  to check every page still works, then commit and push those files. The hosted dashboard
-  picks them up automatically.
+- **Public website.** Each refresh also updates `sample_data/snapshot`. Run `run.bat publish`
+  to check every page still works, then commit and push those files. GitHub Actions rebuilds
+  the website and publishes it with GitHub Pages.
 
 ### Command line
 
-**Snapshot mode** (no database or keys; about 0.7 MB in [sample_data/](sample_data/)):
+**Website** (no database or keys; about 1 MB of derived data in [sample_data/](sample_data/)):
+
+```powershell
+uv sync ; npm ci --prefix web
+uv run python scripts/export_web_data.py          # snapshot -> web/src/data
+$env:OBSERVABLE_TELEMETRY_DISABLE = "true"
+npm run dev --prefix web                           # http://127.0.0.1:3000
+npm run build --prefix web ; uv run python scripts/check_web.py   # build + render checks
+```
+
+**Classic dashboard, snapshot mode:**
 
 ```powershell
 uv sync
@@ -233,13 +249,17 @@ uv run pytest ; uv run ruff check .
 </details>
 
 <details>
-<summary><b>Hosting the public dashboard</b> (Streamlit Community Cloud, free)</summary>
+<summary><b>Hosting the website</b> (GitHub Pages, free)</summary>
 
-1. Sign in at https://share.streamlit.io with GitHub and choose **Create app**.
-2. Repository `NischalRBhat/delhi-stubble-aqi`, branch `main`, main file **`app/public.py`**.
-3. Under advanced settings choose Python 3.12. No secrets are needed.
-4. Deploy. The app installs only `app/requirements.txt` (no database, no ML libraries) and
-   reads the derived outputs in `sample_data/snapshot`.
+1. One time: in the repository, **Settings → Pages → Source: GitHub Actions**.
+2. Every push to `main` that changes `web/`, `sample_data/snapshot/` or the export script runs
+   [.github/workflows/pages.yml](.github/workflows/pages.yml): export the snapshot, build with
+   Observable Framework, publish. It can also be started by hand from the Actions tab.
+3. The site is fully static. Visitors' browsers load nothing from other servers: no map tiles,
+   web fonts or analytics ([ADR-013](docs/decisions/013-dashboard-v2-static-web-app.md)).
+
+The classic Streamlit dashboard can still be hosted on Streamlit Community Cloud with
+`app/public.py` and `app/requirements.txt` (ADR-011).
 
 </details>
 
@@ -248,8 +268,9 @@ uv run pytest ; uv run ruff check .
 
 ```
 src/aqi/      ingest/ clean/ features/ models/ api/   snapshot.py  static.py
+web/          the website (Observable Framework): src/*.md pages, src/components/
 app/          dashboard.py (Streamlit)  public.py (static entry point)
-scripts/      daily_refresh.py  schedule_refresh.ps1  migrate.py  dq.py  check_*.py
+scripts/      daily_refresh.py  schedule_refresh.ps1  export_web_data.py  migrate.py  check_*.py
 sql/          NNN_*.sql migrations
 tests/        pytest (database tests skip automatically without a database)
 docs/         PLAN.md  model_card.md  data_dictionary.md  features.md  decisions/  writeup/
@@ -258,7 +279,8 @@ sample_data/  static snapshot of derived outputs
 ```
 
 **Tech:** Python 3.12 (uv), PostgreSQL, SQLAlchemy, LightGBM, SHAP, MLflow, FastAPI,
-Streamlit, Plotly, pytest, ruff, GitHub Actions, Docker.
+Streamlit, Plotly, Observable Framework and Plot, D3, Playwright, pytest, ruff, GitHub Actions
+and Pages, Docker.
 
 </details>
 

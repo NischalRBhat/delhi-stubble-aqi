@@ -53,3 +53,16 @@
 - Every number shown must still come from the Python pipeline; the web app only presents it.
 - `app/public.py` and `app/requirements.txt` are kept until the new site is live, then
   retired in 10.7 (the README and model card are updated in the same step).
+
+**Notes from the build (2026-12-11).**
+- Per-state what-if (`whatif_state`) is not offered: only the FRP totals are split by state; the
+  other fire inputs (counts by distance, upwind fire load) combine all states, so a per-state
+  slider would claim more than the model supports. The
+  What-if page says so.
+- The per-day drivers (SHAP) come from the attribution nowcast and are in sample; the Day page
+  and the model card say this.
+- Mermaid was dropped (about 45 MB of build output for one diagram); the methods diagram is
+  plain HTML. The built site is about 5 MB.
+- Framework 1.13 has no option for `<html lang>` and sets `maximum-scale=1`; a post-build step
+  (`web/scripts/postbuild.mjs`) fixes both.
+- `app/public.py` is kept until the GitHub Pages site is confirmed live.

@@ -546,19 +546,19 @@ database, no keys, no raw source rows, no user tracking, attribution on every pa
   spec with page wireframes, palette (validated) and interaction model.
   - Done when: ADR-013 is accepted by the user and the palette passes the validator in light and
     dark mode.
-- [ ] **10.2 Snapshot v2**: add the new derived exports (*), with a schema version in
+- [x] **10.2 Snapshot v2** (schema v2, 1.0 MB, tests pass, 2026-12-11): add the new derived exports (*), with a schema version in
   `meta.json`, tests for each, and a size budget check.
   - Done when: the snapshot builds from the database, tests pass, the size is under budget, and
     no export contains raw source rows.
-- [ ] **10.3 App shell and design system**: navigation, theme, shared day and season state in
+- [x] **10.3 App shell and design system** (Observable Framework, theme/CB toggles, URL state, 2026-12-11): navigation, theme, shared day and season state in
   the URL, chart helpers, credits and notices on every page.
   - Done when: an empty page renders in light, dark and mobile layouts with the shared state
     working.
-- [ ] **10.4 Core experiences**: build the agreed first-release set (suggested: E1, E2, E3, E5,
+- [x] **10.4 Core experiences** (E1, E2, E3, E5, E8, 2026-12-11): build the agreed first-release set (suggested: E1, E2, E3, E5,
   E8).
   - Done when: each experience works on the snapshot, has a table view and passes the render
     checks.
-- [ ] **10.5 Remaining experiences**: E4, E6, E7, E9 (or as agreed).
+- [x] **10.5 Remaining experiences** (E4, E6, E7, E9; per-state what-if dropped, 2026-12-11): E4, E6, E7, E9 (or as agreed).
   - Done when: as 10.4.
 - [ ] **10.6 Quality**: automated render tests for every page, screenshot checks at desktop and
   phone widths, an accessibility pass, a load-time check.
@@ -675,6 +675,7 @@ Buffer: +1 week for data surprises. If time is tight, the minimum shippable vers
 | 2026-12-10 | 7–9 | First live refresh (12/12 steps; forecasts issued for Dec 11–13, scored once PM2.5 arrives). Ref-event audit: every row sourced; Diwali 2024 → 11-01, Diwali 2026 added; features, 2026 predictions and attribution rerun (shares moved ≤ 3 pts, verdicts unchanged; 2026 h1 MAE 23.3 → 23.2); ADR-012 also closes the §15 decisions; test_ref_events.py. Refresh writes the static snapshot and has `--history`; `scripts/schedule_refresh.ps1` written, not registered (needs user OK). Phase 9 drafts: blog post (public), resume/LinkedIn/interview notes (career/, gitignored). Blocked on user: GitHub repo, Streamlit deploy, Docker build in CI |
 | 2026-12-11 | 7–9 | Daily refresh registered in Task Scheduler (18:45). run.bat expanded (first-run setup, schedule and publish options). README rewritten for readers. Repository published to GitHub with a fresh history (initial commit on main, project via pull request `initial-release`); local phase tags stay on the old local history |
 | 2026-12-11 | 8–10 | PR #1 merged; repo public; CI green (tests, public-app check, Docker build) → 8.3 done. Phase 10 planned. 10.1: user chose Observable Framework on GitHub Pages and all experiences; OpenAQ licence check: no licence listed for any CPCB/caaqm location → no station-level data (ADR-013, data_sources.md). Design spec with validated palettes (series, fire ramp, NAQI + colour-blind-safe ramp) |
+| 2026-12-11 | 10 | 10.2–10.5 done: snapshot v2; static site (Observable Framework) with 9 pages (story, today, replay, day, compare, forecast lab, what-if, weather, methods), each chart with table view and CSV. 10.6 checks written (`scripts/check_web.py`: JS/cell errors, no third-party requests, phone overflow, page weight ≤ 2.5 MB, lang/h1/labels) and pass locally, 18/18 views; CI web job added, waits for its first run. 10.7: README, model card, run.bat site option, Pages workflow; waits for merge and Pages being enabled. Per-state what-if dropped (ADR-013 notes) |
 
 ## 21. Repo layout (target)
 

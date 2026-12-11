@@ -28,3 +28,10 @@ models/attribution/
 
 # personal career materials (Phase 9): private
 career/
+
+# web app (Phase 10)
+.npm-cache/
+web/node_modules/
+web/dist/
+web/src/.observablehq/cache/
+web/src/data/
