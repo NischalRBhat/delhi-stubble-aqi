@@ -1,0 +1,9 @@
+# Static-snapshot dashboard (ADR-011). Data: sample_data/snapshot (derived outputs only).
+# The full stack (PostgreSQL + API + daily refresh) runs locally with uv; see README.
+services:
+  dashboard:
+    build: .
+    image: delhi-stubble-aqi-dashboard
+    ports:
+      - "127.0.0.1:8501:8501"
+    restart: unless-stopped

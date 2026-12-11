@@ -1,0 +1,13 @@
+grid_id,name,lat,lon,role
+delhi,Delhi (India Gate),28.61,77.21,receptor
+panipat,Panipat,29.39,76.97,path
+karnal,Karnal,29.69,76.99,path
+ambala,Ambala,30.38,76.78,path
+patiala,Patiala,30.34,76.39,source
+ludhiana,Ludhiana,30.90,75.85,source
+sangrur,Sangrur,30.25,75.84,source
+bathinda,Bathinda,30.21,74.95,source
+amritsar,Amritsar,31.63,74.87,source
+ferozepur,Ferozepur,30.92,74.61,source
+hisar,Hisar,29.15,75.72,source
+sirsa,Sirsa,29.53,75.03,source

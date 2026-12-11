@@ -1,0 +1,20 @@
+# Only what the static dashboard image needs is copied (see Dockerfile); keep the rest out.
+.env
+.env.*
+.git
+.github
+.githooks
+.uv
+.venv
+data
+data_ref
+logs
+mlruns
+mlartifacts
+models
+notebooks
+reports
+tmp
+tests
+**/__pycache__
+**/*.pyc
